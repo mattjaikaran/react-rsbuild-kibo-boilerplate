@@ -137,3 +137,7 @@ test('visitor signs up and signs in', { tag: '@J-001' }, async ({ page }) => {
 
 [docs/product/journeys.md](docs/product/journeys.md) names every journey and
 its planned spec file.
+
+## Commit hooks
+
+Run once per clone: `git config core.hooksPath scripts/hooks` (blocks bad commit subjects; tests: `python3 scripts/test_commit_subject_check.py`).
