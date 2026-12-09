@@ -14,6 +14,12 @@ SUBJECT_RE = re.compile(r"^(%s)(\([a-z0-9/,._-]+\))?: (.+)$" % TYPES)
 SKIP_PREFIXES = ("Merge ", 'Revert "', "fixup!", "squash!", "amend!")
 EXAMPLE = "feat(prism): Add situational split coverage audit"
 BODY_WRAP = 72
+SCISSORS = "# ------------------------ >8 ------------------------"
+
+
+def strip_verbose_diff(text):
+    """Cut the appended diff that `git commit -v` adds below the scissors line."""
+    return text.split(SCISSORS + "\n", 1)[0]
 
 
 def subject_of(text):
@@ -27,6 +33,7 @@ def subject_of(text):
 
 def check(text):
     """Return a list of problems; an empty list means the message passes."""
+    text = strip_verbose_diff(text)
     subject = subject_of(text)
     if subject is None:
         return []
@@ -54,6 +61,7 @@ def check(text):
 
 def warnings(text):
     """Return WARN-only notes (never fail the commit): blank line after subject, body wrap."""
+    text = strip_verbose_diff(text)
     lines = [l.rstrip() for l in text.splitlines() if not l.startswith("#")]
     while lines and not lines[0].strip():
         lines.pop(0)
